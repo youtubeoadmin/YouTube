@@ -132,10 +132,9 @@ async function sha256Name(value) {
       if (!isConfigured) return;
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) {
-        // No one needs to sign in to submit the form. This menu only matters
-        // for someone who happens to already be signed in as an admin.
+        // Verification is public. Sign-in is only needed to open the admin page.
         adminMenuLink.hidden = true;
-        accountMenuLink.hidden = true;
+        accountMenuLink.hidden = false;
         logoutButton.hidden = true;
         return;
       }
@@ -171,7 +170,11 @@ async function sha256Name(value) {
       submitButton.disabled = true;
       try {
         const nameHash = await sha256Name(name);
+        // A visitor may submit while signed out. If already signed in, attach
+        // that account id; otherwise store NULL and do not redirect to auth.
+        const { data: { session } } = await supabase.auth.getSession();
         const { error } = await supabase.from("verification_submissions").insert({
+          user_id: session?.user?.id ?? null,
           email,
           name_hash: nameHash
         });
