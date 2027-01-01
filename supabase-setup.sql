@@ -58,12 +58,27 @@ using (id = auth.uid() or public.is_admin());
 drop policy if exists "Users can insert own verification" on public.verification_submissions;
 create policy "Users can insert own verification"
 on public.verification_submissions for insert to authenticated
-with check (user_id = auth.uid());
+with check (
+  user_id = auth.uid()
+  and lower(email) = lower(auth.jwt() ->> 'email')
+);
 
 drop policy if exists "Admins can read all verification submissions" on public.verification_submissions;
 create policy "Admins can read all verification submissions"
 on public.verification_submissions for select to authenticated
 using (public.is_admin());
+
+-- Data API access: allow signed-in users to reach these tables.
+-- The RLS policies above still decide which rows they can use.
+grant usage on schema public to authenticated;
+revoke all on public.profiles, public.verification_submissions from anon, authenticated;
+grant select on public.profiles to authenticated;
+grant select, insert on public.verification_submissions to authenticated;
+
+-- Create profiles for accounts that signed up before this script was run.
+insert into public.profiles (id)
+select id from auth.users
+on conflict (id) do nothing;
 
 -- After creating an account, promote a trusted user to admin in SQL Editor:
 -- update public.profiles
