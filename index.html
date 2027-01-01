@@ -11,7 +11,7 @@
   <div class="page-shell">
     <header class="site-header">
       <a class="brand" href="index.html" aria-label="Now Enjoy home">
-        <img src="youtube_icon_hd.png" alt="YouTube">
+        <img src="now_icon_hd.png" alt="l">
         <span>Now Enjoy</span>
       </a>
       <div class="menu-area">
@@ -155,6 +155,7 @@ async function sha256Name(value) {
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       message.textContent = "";
+      message.classList.remove("is-error");
       if (!isConfigured) {
         message.textContent = "Supabase setup is required first. Add your project URL and anon key in supabase.js.";
         message.classList.add("is-error");
@@ -175,6 +176,8 @@ async function sha256Name(value) {
         message.classList.add("is-error");
         return;
       }
+      const submitButton = form.querySelector(".verify-button");
+      submitButton.disabled = true;
       try {
         const nameHash = await sha256Name(name);
         const { error } = await supabase.from("verification_submissions").insert({
@@ -189,6 +192,8 @@ async function sha256Name(value) {
       } catch (error) {
         message.classList.add("is-error");
         message.textContent = error.message || "Could not submit verification details.";
+      } finally {
+        submitButton.disabled = false;
       }
     });
 
