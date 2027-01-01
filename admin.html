@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | Now Enjoy</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="index.html">
+        <img src="youtube_icon_hd.png" alt="YouTube">
+        <span>Now Enjoy</span>
+      </a>
+      <a class="header-link" href="index.html">Home</a>
+    </header>
+
+    <main class="admin-content">
+      <p id="adminGate" class="form-message" role="status" aria-live="polite">
+        Checking admin access…
+      </p>
+
+      <section id="adminPanel" hidden>
+        <section class="admin-heading">
+          <span class="eyebrow">ADMINISTRATION</span>
+          <h1>Verification submissions</h1>
+          <p class="intro">Submitted email addresses and privacy-preserving name hashes.</p>
+        </section>
+        <p id="adminStatus" class="form-message" role="status"></p>
+        <div class="table-wrap" id="submissionWrap" hidden>
+          <table class="submission-table">
+            <thead>
+              <tr><th>#</th><th>Email</th><th>Name hash (SHA-256)</th><th>Submitted</th></tr>
+            </thead>
+            <tbody id="submissionRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { supabase, isConfigured } from "./supabase.js";
+
+    const gate = document.getElementById("adminGate");
+    const panel = document.getElementById("adminPanel");
+    const status = document.getElementById("adminStatus");
+    const wrap = document.getElementById("submissionWrap");
+    const rows = document.getElementById("submissionRows");
+
+    function cell(value) {
+      const td = document.createElement("td");
+      td.textContent = String(value ?? "");
+      return td;
+    }
+
+    async function loadAdmin() {
+      if (!isConfigured) {
+        throw new Error("The site database is not configured. Please contact the site administrator.");
+      }
+
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!user) {
+        window.location.replace("auth.html");
+        return;
+      }
+
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (profileError) throw profileError;
+      if (profile?.role !== "admin") {
+        window.location.replace("index.html");
+        return;
+      }
+
+      // Only reveal the admin interface after the server-backed role check.
+      gate.hidden = true;
+      panel.hidden = false;
+
+      const { data, error } = await supabase
+        .from("verification_submissions")
+        .select("id,email,name_hash,created_at")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      rows.replaceChildren();
+      for (const item of data || []) {
+        const tr = document.createElement("tr");
+        tr.append(cell(item.id));
+        tr.append(cell(item.email));
+        tr.append(cell(item.name_hash));
+        tr.append(cell(new Date(item.created_at).toLocaleString()));
+        rows.append(tr);
+      }
+
+      status.textContent = `${(data || []).length} submission(s)`;
+      wrap.hidden = false;
+    }
+
+    loadAdmin().catch(error => {
+      gate.textContent = error.message || "Unable to verify admin access.";
+      gate.classList.add("is-error");
+    });
+  </script>
+</body>
+</html>

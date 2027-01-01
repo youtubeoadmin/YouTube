@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login / Sign up | Now Enjoy</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="index.html">
+        <img src="youtube_icon_hd.png" alt="YouTube">
+        <span>Now Enjoy</span>
+      </a>
+    </header>
+    <main class="main-content">
+      <section class="verification-card auth-card">
+        <div class="card-heading">
+          <span class="eyebrow">NOW ENJOY ACCOUNT</span>
+          <h1 id="authTitle">Create your account</h1>
+          <p class="intro">Sign up or log in to submit your channel verification details.</p>
+        </div>
+        <div class="auth-tabs">
+          <button id="signupTab" class="auth-tab active" type="button">Sign up</button>
+          <button id="loginTab" class="auth-tab" type="button">Log in</button>
+        </div>
+        <form id="authForm">
+          <div class="form-field">
+            <label for="authEmail">Email</label>
+            <input id="authEmail" type="email" autocomplete="email" placeholder="Email address" required>
+          </div>
+          <div class="form-field">
+            <label for="authPassword">Password</label>
+            <div class="password-wrap">
+              <input id="authPassword" type="password" autocomplete="new-password" minlength="8"
+                placeholder="Create a password (at least 8 characters)" required>
+              <button class="visibility-toggle" id="togglePassword" type="button" aria-label="Show password" title="Show password">
+                <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path class="eye-slash" d="M3 3 21 21"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <button class="verify-button" id="authSubmit" type="submit">Create account</button>
+          <p id="authMessage" class="form-message" role="status"></p>
+        </form>
+        <p class="page-note"><a href="index.html">Back to verification</a></p>
+      </section>
+    </main>
+  </div>
+  <script type="module">
+    import { supabase, isConfigured } from "./supabase.js";
+    const $ = id => document.getElementById(id);
+    let mode = "signup";
+    function setMode(next) {
+      mode = next;
+      const signup = mode === "signup";
+      $("signupTab").classList.toggle("active", signup);
+      $("loginTab").classList.toggle("active", !signup);
+      $("authTitle").textContent = signup ? "Create your account" : "Welcome back";
+      $("authSubmit").textContent = signup ? "Create account" : "Log in";
+      $("authPassword").autocomplete = signup ? "new-password" : "current-password";
+      $("authMessage").textContent = "";
+      $("authMessage").classList.remove("is-error");
+    }
+    $("signupTab").addEventListener("click", () => setMode("signup"));
+    $("loginTab").addEventListener("click", () => setMode("login"));
+    $("togglePassword").addEventListener("click", () => {
+      const reveal = $("authPassword").type === "password";
+      $("authPassword").type = reveal ? "text" : "password";
+      $("togglePassword").classList.toggle("is-visible", reveal);
+      $("togglePassword").setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+      $("togglePassword").title = reveal ? "Hide password" : "Show password";
+    });
+    $("authForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const msg = $("authMessage");
+      msg.textContent = "";
+      msg.classList.remove("is-error");
+      if (!isConfigured) {
+        msg.textContent = "Supabase setup is required. Add your project URL and anon key in supabase.js.";
+        msg.classList.add("is-error");
+        return;
+      }
+      const email = $("authEmail").value.trim();
+      const password = $("authPassword").value;
+      $("authSubmit").disabled = true;
+      try {
+        if (mode === "signup") {
+          const { data, error } = await supabase.auth.signUp({ email, password });
+          if (error) throw error;
+          msg.textContent = data.session
+            ? "Account created. You can now continue to verification."
+            : "Account created. Check your email to confirm your account, then log in.";
+        } else {
+          const { error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          window.location.href = "index.html";
+        }
+      } catch (error) {
+        msg.textContent = error.message || "Authentication failed.";
+        msg.classList.add("is-error");
+      } finally {
+        $("authSubmit").disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

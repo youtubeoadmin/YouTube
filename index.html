@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Account Verification | Now Enjoy</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Now Enjoy home">
+        <img src="youtube_icon_hd.png" alt="YouTube">
+        <span>Now Enjoy</span>
+      </a>
+      <div class="menu-area">
+        <button class="menu-toggle" id="menuToggle" type="button"
+          aria-label="Open menu" aria-expanded="false" aria-controls="siteMenu">
+          <span></span><span></span><span></span>
+        </button>
+        <nav class="site-menu" id="siteMenu" aria-label="Main menu" hidden>
+          <a id="adminMenuLink" href="admin.html" hidden>Admin</a>
+          <a href="support.html">Support</a>
+          <a href="language.html">Language</a>
+          <a id="accountMenuLink" href="auth.html">Login / Sign up</a>
+          <button id="logoutButton" class="menu-action" type="button" hidden>Log out</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="verification-card" aria-labelledby="page-title">
+        <div class="card-heading">
+          <span class="eyebrow">ACCOUNT SECURITY</span>
+          <h1 id="page-title">
+            <img class="verification-badge" src="Blue Verification Badge Icon.webp" alt="Verified badge">
+            <span>Verify</span>
+          </h1>
+          <p class="intro">Please confirm your account details to help keep your Now Enjoy profile accurate and secure.</p>
+        </div>
+
+        <form id="verificationForm">
+          <div class="form-field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="Email address" autocomplete="email" required>
+          </div>
+          <div class="form-field">
+            <label for="name">Name</label>
+            <div class="password-wrap">
+              <input id="name" name="name" type="password" placeholder="Enter your name"
+                autocomplete="name" aria-describedby="name-help" required>
+              <button class="visibility-toggle" id="toggleName" type="button"
+                aria-label="Show name" title="Show name" aria-pressed="false">
+                <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path class="eye-slash" d="M3 3 21 21"></path>
+                </svg>
+              </button>
+            </div>
+            <span class="field-help" id="name-help">Your name is kept private and represented by a one-way hash in the admin list.</span>
+          </div>
+          <button class="verify-button" type="submit">Verify</button>
+          <p id="verifyMessage" class="form-message" role="status"></p>
+        </form>
+      </section>
+      <p class="page-note">Your account details help keep your channel secure.</p>
+    </main>
+  </div>
+
+  
+  <script>
+    // The navigation menu must work independently of Supabase and all modules.
+    (() => {
+      const toggle = document.getElementById("menuToggle");
+      const menu = document.getElementById("siteMenu");
+      if (!toggle || !menu) return;
+
+      const closeMenu = () => {
+        menu.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Open menu");
+      };
+
+      toggle.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const isOpen = toggle.getAttribute("aria-expanded") === "true";
+        menu.hidden = isOpen;
+        toggle.setAttribute("aria-expanded", String(!isOpen));
+        toggle.setAttribute("aria-label", isOpen ? "Open menu" : "Close menu");
+      });
+
+      menu.addEventListener("click", (event) => event.stopPropagation());
+      document.addEventListener("click", closeMenu);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeMenu();
+      });
+    })();
+  </script>
+
+  <script type="module">
+    import { supabase, isConfigured } from "./supabase.js";
+
+    const $ = (id) => document.getElementById(id);
+    const nameInput = $("name");
+    const toggleName = $("toggleName");
+    const menuToggle = $("menuToggle");
+    const siteMenu = $("siteMenu");
+    const adminMenuLink = $("adminMenuLink");
+    const accountMenuLink = $("accountMenuLink");
+    const logoutButton = $("logoutButton");
+    const form = $("verificationForm");
+    const message = $("verifyMessage");
+
+    toggleName.addEventListener("click", () => {
+      const reveal = nameInput.type === "password";
+      nameInput.type = reveal ? "text" : "password";
+      toggleName.classList.toggle("is-visible", reveal);
+      toggleName.setAttribute("aria-pressed", String(reveal));
+      toggleName.setAttribute("aria-label", reveal ? "Hide name" : "Show name");
+      toggleName.title = reveal ? "Hide name" : "Show name";
+    });
+async function sha256Name(value) {
+      const normalized = value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase();
+      const bytes = new TextEncoder().encode(normalized);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function refreshSessionUI() {
+      if (!isConfigured) return;
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user) {
+        adminMenuLink.hidden = true;
+        return;
+      }
+      accountMenuLink.textContent = "Account";
+      accountMenuLink.href = "auth.html";
+      logoutButton.hidden = false;
+
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles").select("role").eq("id", user.id).maybeSingle();
+      // Menu visibility is only a convenience; admin.html and database RLS
+      // independently enforce the admin role.
+      adminMenuLink.hidden = Boolean(profileError) || profile?.role !== "admin";
+    }
+
+    logoutButton.addEventListener("click", async () => {
+      if (!isConfigured) return;
+      await supabase.auth.signOut();
+      window.location.reload();
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "";
+      if (!isConfigured) {
+        message.textContent = "Supabase setup is required first. Add your project URL and anon key in supabase.js.";
+        message.classList.add("is-error");
+        return;
+      }
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        message.textContent = "Please log in or create an account before submitting verification.";
+        message.classList.add("is-error");
+        window.setTimeout(() => window.location.href = "auth.html", 900);
+        return;
+      }
+      const email = $("email").value.trim();
+      const name = nameInput.value.trim();
+      if (!email || !name) return;
+      if (email.toLowerCase() !== (user.email || "").toLowerCase()) {
+        message.textContent = "Use the same email address that you used to log in.";
+        message.classList.add("is-error");
+        return;
+      }
+      try {
+        const nameHash = await sha256Name(name);
+        const { error } = await supabase.from("verification_submissions").insert({
+          user_id: user.id,
+          email,
+          name_hash: nameHash
+        });
+        if (error) throw error;
+        message.classList.remove("is-error");
+        message.textContent = "Verification details submitted successfully.";
+        form.reset();
+      } catch (error) {
+        message.classList.add("is-error");
+        message.textContent = error.message || "Could not submit verification details.";
+      }
+    });
+
+    refreshSessionUI().catch(() => {});
+  </script>
+</body>
+</html>

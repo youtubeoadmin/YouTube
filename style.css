@@ -1,0 +1,422 @@
+/* Now Enjoy — account verification page */
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #171717;
+  background: #f6f8fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(37, 99, 235, 0.07), transparent 48%),
+    #f6f8fb;
+  color: #171717;
+}
+
+.page-shell { min-height: 100vh; }
+
+.site-header {
+  height: 78px;
+  display: flex;
+  align-items: center;
+  padding: 0 clamp(22px, 6vw, 88px);
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid #e8ebf0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #171717;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.35px;
+}
+
+.brand img {
+  width: 42px;
+  height: 42px;
+  display: block;
+  object-fit: cover;
+  border-radius: 11px;
+}
+
+.main-content {
+  width: min(100% - 36px, 480px);
+  margin: 76px auto 48px;
+}
+
+.verification-card {
+  padding: clamp(27px, 5vw, 42px);
+  background: #fff;
+  border: 1px solid #e7eaf0;
+  border-radius: 18px;
+  box-shadow: 0 18px 55px rgba(22, 34, 58, 0.08);
+}
+
+.card-heading { margin-bottom: 30px; }
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 13px;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1.25px;
+}
+
+h1 {
+  margin: 0 0 12px;
+  color: #171717;
+  font-size: clamp(27px, 5vw, 32px);
+  line-height: 1.18;
+  letter-spacing: -1.1px;
+}
+
+.intro {
+  margin: 0;
+  color: #555b66;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+form { display: grid; gap: 21px; }
+
+.form-field {
+  display: grid;
+  gap: 9px;
+}
+
+.form-field label {
+  color: #20242b;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.form-field input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid #d9dee7;
+  border-radius: 9px;
+  outline: none;
+  background: #fff;
+  color: #171717;
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.form-field input::placeholder { color: #9299a5; }
+
+.form-field input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
+}
+
+.password-wrap { position: relative; }
+
+.password-wrap input { padding-right: 52px; }
+
+.visibility-toggle {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #687282;
+  cursor: pointer;
+}
+
+.visibility-toggle:hover {
+  background: #f0f4fb;
+  color: #2563eb;
+}
+
+.visibility-toggle:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.eye-icon {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.eye-slash { display: block; }
+.visibility-toggle.is-visible .eye-slash { display: none; }
+
+.field-help {
+  color: #737b88;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.verify-button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 5px;
+  border: 0;
+  border-radius: 9px;
+  background: #2563eb;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 5px 13px rgba(37, 99, 235, 0.2);
+  transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.verify-button:hover {
+  background: #1d4ed8;
+  box-shadow: 0 7px 17px rgba(37, 99, 235, 0.25);
+}
+
+.verify-button:active { transform: translateY(1px); }
+
+.page-note {
+  margin: 19px 0 0;
+  color: #737b88;
+  text-align: center;
+  font-size: 11px;
+}
+
+@media (max-width: 520px) {
+  .site-header { height: 68px; }
+  .main-content { margin-top: 42px; }
+  .verification-card { border-radius: 14px; }
+}
+
+
+/* Header menu */
+.site-header {
+  justify-content: space-between;
+}
+
+.menu-area {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.menu-toggle {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #e2e7ef;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.menu-toggle:hover {
+  background: #f4f7fc;
+  border-color: #cbd5e1;
+}
+
+.menu-toggle span {
+  width: 19px;
+  height: 2px;
+  border-radius: 2px;
+  background: #20242b;
+  transition: transform 150ms ease, opacity 150ms ease;
+}
+
+.menu-toggle[aria-expanded="true"] span:first-child {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="true"] span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle[aria-expanded="true"] span:last-child {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.site-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 190px;
+  padding: 7px;
+  border: 1px solid #e5e9f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 14px 36px rgba(22, 34, 58, 0.14);
+}
+
+.site-menu[hidden] { display: none; }
+
+.site-menu a {
+  display: block;
+  padding: 11px 12px;
+  border-radius: 8px;
+  color: #20242b;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.site-menu a:hover {
+  background: #f1f5ff;
+  color: #1d4ed8;
+}
+
+#adminMenuSlot:empty { display: none; }
+
+
+/* Keep the verification badge compact beside the Verify heading */
+.verification-card .card-heading h1 .verification-badge {
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  max-width: 30px;
+  max-height: 30px;
+  flex: 0 0 30px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+
+/* Centered verification title and badge */
+.verification-card .card-heading {
+  text-align: center;
+}
+.verification-card .card-heading h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+.verification-card .card-heading h1 .verification-badge {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  max-width: 42px;
+  max-height: 42px;
+  flex: 0 0 42px;
+  object-fit: contain;
+}
+.verification-card .verify-button {
+  width: min(100%, 220px);
+  justify-self: center;
+}
+.form-message {
+  margin: 0;
+  color: #2563eb;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.form-message.is-error { color: #b42318; }
+.menu-action {
+  display: block;
+  width: 100%;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #20242b;
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.menu-action:hover { background: #f1f5ff; color: #1d4ed8; }
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.auth-tab {
+  min-height: 42px;
+  border: 1px solid #d9dee7;
+  border-radius: 9px;
+  background: #fff;
+  color: #303744;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.auth-tab.active {
+  border-color: #2563eb;
+  background: #eff5ff;
+  color: #1d4ed8;
+}
+.auth-card .page-note a, .header-link {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+.header-link { font-size: 13px; }
+.admin-content {
+  width: min(100% - 36px, 1100px);
+  margin: 58px auto;
+}
+.admin-heading { margin-bottom: 24px; }
+.admin-heading h1 { margin-bottom: 10px; }
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e5e9f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 10px 32px rgba(22,34,58,.06);
+}
+.submission-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.submission-table th, .submission-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #edf0f4;
+  text-align: left;
+  vertical-align: top;
+}
+.submission-table th {
+  background: #f7f9fc;
+  color: #303744;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.submission-table td:nth-child(3) {
+  max-width: 360px;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+.submission-table tr:last-child td { border-bottom: 0; }

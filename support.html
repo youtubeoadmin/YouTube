@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support | Now Enjoy</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Now Enjoy home">
+        <img src="youtube_icon_hd.png" alt="YouTube">
+        <span>Now Enjoy</span>
+      </a>
+    </header>
+    <main class="main-content" aria-label="Support page"></main>
+  </div>
+
+  <script>
+    // The navigation menu must work independently of Supabase and all modules.
+    (() => {
+      const toggle = document.getElementById("menuToggle");
+      const menu = document.getElementById("siteMenu");
+      if (!toggle || !menu) return;
+
+      const closeMenu = () => {
+        menu.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Open menu");
+      };
+
+      toggle.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const isOpen = toggle.getAttribute("aria-expanded") === "true";
+        menu.hidden = isOpen;
+        toggle.setAttribute("aria-expanded", String(!isOpen));
+        toggle.setAttribute("aria-label", isOpen ? "Open menu" : "Close menu");
+      });
+
+      menu.addEventListener("click", (event) => event.stopPropagation());
+      document.addEventListener("click", closeMenu);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeMenu();
+      });
+    })();
+  </script>
+
+</body>
+</html>
