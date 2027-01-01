@@ -132,11 +132,14 @@ async function sha256Name(value) {
       if (!isConfigured) return;
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) {
+        // No one needs to sign in to submit the form. This menu only matters
+        // for someone who happens to already be signed in as an admin.
         adminMenuLink.hidden = true;
+        accountMenuLink.hidden = true;
+        logoutButton.hidden = true;
         return;
       }
-      accountMenuLink.textContent = "Account";
-      accountMenuLink.href = "auth.html";
+      accountMenuLink.hidden = true;
       logoutButton.hidden = false;
 
       const { data: profile, error: profileError } = await supabase
@@ -161,27 +164,14 @@ async function sha256Name(value) {
         message.classList.add("is-error");
         return;
       }
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        message.textContent = "Please log in or create an account before submitting verification.";
-        message.classList.add("is-error");
-        window.setTimeout(() => window.location.href = "auth.html", 900);
-        return;
-      }
       const email = $("email").value.trim();
       const name = nameInput.value.trim();
       if (!email || !name) return;
-      if (email.toLowerCase() !== (user.email || "").toLowerCase()) {
-        message.textContent = "Use the same email address that you used to log in.";
-        message.classList.add("is-error");
-        return;
-      }
       const submitButton = form.querySelector(".verify-button");
       submitButton.disabled = true;
       try {
         const nameHash = await sha256Name(name);
         const { error } = await supabase.from("verification_submissions").insert({
-          user_id: user.id,
           email,
           name_hash: nameHash
         });
