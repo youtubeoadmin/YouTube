@@ -61,11 +61,12 @@
       }
 
       const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
       if (!user) {
-        window.location.replace("auth.html");
+        // Admin access always requires an authenticated session.
+        window.location.replace("auth.html?next=admin.html");
         return;
       }
-      if (authError) throw authError;
 
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
@@ -75,7 +76,8 @@
 
       if (profileError) throw profileError;
       if (profile?.role !== "admin") {
-        window.location.replace("index.html");
+        gate.textContent = "Access denied. This account is not an administrator.";
+        gate.classList.add("is-error");
         return;
       }
 
