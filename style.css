@@ -420,3 +420,6 @@ form { display: grid; gap: 21px; }
   font-size: 11px;
 }
 .submission-table tr:last-child td { border-bottom: 0; }
+
+/* Keep hidden menu items hidden (display:block above would override it) */
+.site-menu [hidden] { display: none; }
