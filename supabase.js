@@ -2,8 +2,8 @@
 // Never put a Supabase service_role key in browser code.
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL = "https://xwfisrefprsamzvzmslt.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_2XYbbwCdgVnwhZ06nBiJoQ_e-dKL8ZR";
 
 export const isConfigured =
   SUPABASE_URL.startsWith("https://") &&
