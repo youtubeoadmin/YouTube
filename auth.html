@@ -19,7 +19,7 @@
         <div class="card-heading">
           <span class="eyebrow">NOW ENJOY ACCOUNT</span>
           <h1 id="authTitle">Create your account</h1>
-          <p class="intro">Sign in with your administrator account to open the Admin page. The verification form on the home page does not require an account.</p>
+          <p class="intro">Sign up or log in to submit your channel verification details.</p>
         </div>
         <div class="auth-tabs">
           <button id="signupTab" class="auth-tab active" type="button">Sign up</button>
@@ -55,6 +55,8 @@
     import { supabase, isConfigured } from "./supabase.js";
     const $ = id => document.getElementById(id);
     let mode = "signup";
+    let redirecting = false;
+
     function setMode(next) {
       mode = next;
       const signup = mode === "signup";
@@ -63,9 +65,26 @@
       $("authTitle").textContent = signup ? "Create your account" : "Welcome back";
       $("authSubmit").textContent = signup ? "Create account" : "Log in";
       $("authPassword").autocomplete = signup ? "new-password" : "current-password";
+      $("authPassword").minLength = signup ? 8 : 1;
       $("authMessage").textContent = "";
       $("authMessage").classList.remove("is-error");
     }
+
+    function showMessage(message, isError = false) {
+      $("authMessage").textContent = message;
+      $("authMessage").classList.toggle("is-error", isError);
+    }
+
+    async function continueIfSignedIn() {
+      if (!isConfigured || redirecting) return;
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      if (data.session) {
+        redirecting = true;
+        window.location.replace("index.html");
+      }
+    }
+
     $("signupTab").addEventListener("click", () => setMode("signup"));
     $("loginTab").addEventListener("click", () => setMode("login"));
     $("togglePassword").addEventListener("click", () => {
@@ -75,44 +94,50 @@
       $("togglePassword").setAttribute("aria-label", reveal ? "Hide password" : "Show password");
       $("togglePassword").title = reveal ? "Hide password" : "Show password";
     });
+
+    // Supabase persists authenticated sessions in browser storage by default.
+    // If a valid session already exists, don't show the login page again.
+    continueIfSignedIn().catch(error => showMessage(error.message || "Could not check login status.", true));
+
     $("authForm").addEventListener("submit", async event => {
       event.preventDefault();
-      const msg = $("authMessage");
-      msg.textContent = "";
-      msg.classList.remove("is-error");
+      showMessage("");
       if (!isConfigured) {
-        msg.textContent = "Supabase setup is required. Add your project URL and publishable key in supabase.js.";
-        msg.classList.add("is-error");
+        showMessage("Supabase setup is required. Check the project URL and publishable key in supabase.js.", true);
         return;
       }
+
       const email = $("authEmail").value.trim();
       const password = $("authPassword").value;
       $("authSubmit").disabled = true;
+
       try {
         if (mode === "signup") {
-          const { data, error } = await supabase.auth.signUp({ email, password });
+          const emailRedirectTo = new URL("index.html", window.location.href).href;
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo }
+          });
           if (error) throw error;
-          msg.textContent = data.session
-            ? "Account created. An administrator must promote this account in Supabase before it can open the Admin page."
-            : "Account created. Check your email to confirm it, then log in. An administrator must promote this account in Supabase before it can open the Admin page.";
+
+          if (data.session) {
+            showMessage("Account created and logged in. Opening the website…");
+            window.location.replace("index.html");
+          } else {
+            setMode("login");
+            $("authEmail").value = email;
+            showMessage("Account created. Open the confirmation link sent to your Gmail (check Spam too). After confirming, return here and log in with the same email and password.");
+          }
         } else {
           const { data, error } = await supabase.auth.signInWithPassword({ email, password });
           if (error) throw error;
-          const user = data.user;
-          const { data: profile, error: profileError } = await supabase
-            .from("profiles").select("role").eq("id", user.id).maybeSingle();
-          if (profileError) throw profileError;
-          if (profile?.role === "admin") {
-            window.location.replace("admin.html");
-            return;
-          }
-          await supabase.auth.signOut();
-          msg.textContent = "Signed in successfully, but this account is not an admin. Admin access was not granted.";
-          msg.classList.add("is-error");
+          if (!data.session) throw new Error("Login did not create a session. Please try again.");
+          showMessage("Login successful. Opening the website…");
+          window.location.replace("index.html");
         }
       } catch (error) {
-        msg.textContent = error.message || "Authentication failed.";
-        msg.classList.add("is-error");
+        showMessage(error.message || "Authentication failed.", true);
       } finally {
         $("authSubmit").disabled = false;
       }
