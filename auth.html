@@ -19,7 +19,7 @@
         <div class="card-heading">
           <span class="eyebrow">NOW ENJOY ACCOUNT</span>
           <h1 id="authTitle">Create your account</h1>
-          <p class="intro">Sign up or log in to submit your channel verification details.</p>
+          <p class="intro">Sign in with your administrator account to open the Admin page. The verification form on the home page does not require an account.</p>
         </div>
         <div class="auth-tabs">
           <button id="signupTab" class="auth-tab active" type="button">Sign up</button>
@@ -93,12 +93,22 @@
           const { data, error } = await supabase.auth.signUp({ email, password });
           if (error) throw error;
           msg.textContent = data.session
-            ? "Account created. You can now continue to verification."
-            : "Account created. Check your email to confirm your account, then log in.";
+            ? "Account created. An administrator must promote this account in Supabase before it can open the Admin page."
+            : "Account created. Check your email to confirm it, then log in. An administrator must promote this account in Supabase before it can open the Admin page.";
         } else {
-          const { error } = await supabase.auth.signInWithPassword({ email, password });
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
           if (error) throw error;
-          window.location.href = "index.html";
+          const user = data.user;
+          const { data: profile, error: profileError } = await supabase
+            .from("profiles").select("role").eq("id", user.id).maybeSingle();
+          if (profileError) throw profileError;
+          if (profile?.role === "admin") {
+            window.location.replace("admin.html");
+            return;
+          }
+          await supabase.auth.signOut();
+          msg.textContent = "Signed in successfully, but this account is not an admin. Admin access was not granted.";
+          msg.classList.add("is-error");
         }
       } catch (error) {
         msg.textContent = error.message || "Authentication failed.";
